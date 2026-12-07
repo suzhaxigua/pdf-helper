@@ -1,0 +1,59 @@
+name: Build PDF Helper (Windows & macOS)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "project01_pdf_tool.py"
+      - "app_pdf_tool.py"
+      - ".github/workflows/build_pdf_tool.yml"
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip pypdf pyinstaller
+
+      - name: Build Windows .exe
+        run: pyinstaller --windowed --onefile --name PDF-Helper app_pdf_tool.py
+
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: PDF-Helper-Windows
+          path: dist/PDF-Helper.exe
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip pypdf pyinstaller
+
+      - name: Build macOS .app
+        run: pyinstaller --windowed --name PDF-Helper app_pdf_tool.py
+
+      - name: Zip macOS .app
+        run: ditto -c -k --sequesterRsrc --keepParent dist/PDF-Helper.app dist/PDF-Helper-macOS.zip
+
+      - name: Upload macOS app
+        uses: actions/upload-artifact@v4
+        with:
+          name: PDF-Helper-macOS
+          path: dist/PDF-Helper-macOS.zip
